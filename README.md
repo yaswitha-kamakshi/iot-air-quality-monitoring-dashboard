@@ -67,10 +67,10 @@ The whole system runs as a **software-only simulation** — no physical hardware
 ![Wokwi firmware and serial output](images/wokwi_firmware_and_serial.png)
 
 ### 🔀 Node-RED – Flow with alerts in the debug panel
-![Node-RED flow and alerts](images/nodered_flow_and_alerts.png)
+![Node-RED flow and alerts](images/nodered_alert_debug_panel.png)
 
 ### 🟢 Dashboard – Normal conditions
-![Dashboard normal](images/dashboard_normal.png)
+![Dashboard normal](images/dashboard_normal_air_quality.png)
 
 ### 🔴 Dashboard – Severe pollution (AQI 416)
 ![Dashboard severe pollution](images/dashboard_severe_pollution.png)
