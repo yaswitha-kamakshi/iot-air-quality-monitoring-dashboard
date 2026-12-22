@@ -1,0 +1,294 @@
+[
+  {
+    "id": "aq_tab",
+    "type": "tab",
+    "label": "Air Quality",
+    "disabled": false
+  },
+  {
+    "id": "aq_ui_tab",
+    "type": "ui_tab",
+    "name": "Air Quality",
+    "icon": "dashboard",
+    "order": 1
+  },
+  {
+    "id": "aq_ui_grp",
+    "type": "ui_group",
+    "name": "Live Readings",
+    "tab": "aq_ui_tab",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "aq_broker",
+    "type": "mqtt-broker",
+    "name": "HiveMQ",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "aq_in",
+    "type": "mqtt in",
+    "z": "aq_tab",
+    "name": "Air node",
+    "topic": "airq-vizag-7392/node1/data",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "aq_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 120,
+    "y": 200,
+    "wires": [
+      [
+        "aq_fn"
+      ]
+    ]
+  },
+  {
+    "id": "aq_fn",
+    "type": "function",
+    "z": "aq_tab",
+    "name": "AQI + split",
+    "func": "// Node-RED function node \"AQI + split\" (7 outputs)\n// Outputs: 1 PM2.5, 2 PM10, 3 Gas, 4 Temp, 5 Humidity, 6 AQI text, 7 Alert\n// India NAQI (CPCB) PM2.5 breakpoints: [Clo, Chi, Ilo, Ihi, category]\nconst p = msg.payload;\nconst bp = [\n  [0,   30,  0,   50,  'Good'],\n  [30,  60,  50,  100, 'Satisfactory'],\n  [60,  90,  100, 200, 'Moderate'],\n  [90,  120, 200, 300, 'Poor'],\n  [120, 250, 300, 400, 'Very Poor'],\n  [250, 500, 400, 500, 'Severe']\n];\nconst c = Math.min(p.pm25, 500);\nconst r = bp.find(b => c <= b[1]) || bp[5];\n// AQI = (Ihi - Ilo)/(Chi - Clo) * (C - Clo) + Ilo\nconst aqi = Math.round(((r[3] - r[2]) / (r[1] - r[0])) * (c - r[0]) + r[2]);\n\nlet alertMsg = null;\nconst now = Date.now();\nconst last = context.get('last') || 0;\n// Alert when PM2.5 > 100 or gas > 250, at most once every 15 minutes\nif ((p.pm25 > 100 || p.gas > 250) && now - last > 900000) {\n  context.set('last', now);\n  alertMsg = { payload: '⚠️ Air Quality Alert: PM2.5=' + p.pm25 + ' Gas=' + p.gas +\n               ' AQI=' + aqi + ' (' + r[4] + ')' };\n}\nreturn [\n  { payload: p.pm25 }, { payload: p.pm10 }, { payload: p.gas },\n  { payload: p.temp }, { payload: p.hum },\n  { payload: 'AQI ' + aqi + ' - ' + r[4] },\n  alertMsg\n];\n",
+    "outputs": 7,
+    "x": 330,
+    "y": 200,
+    "wires": [
+      [
+        "aq_g_pm25",
+        "aq_chart"
+      ],
+      [
+        "aq_g_pm10"
+      ],
+      [
+        "aq_g_gas"
+      ],
+      [
+        "aq_g_temp"
+      ],
+      [
+        "aq_g_hum"
+      ],
+      [
+        "aq_txt"
+      ],
+      [
+        "aq_dbg"
+      ]
+    ]
+  },
+  {
+    "id": "aq_g_pm25",
+    "type": "ui_gauge",
+    "z": "aq_tab",
+    "name": "PM2.5",
+    "group": "aq_ui_grp",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "PM2.5",
+    "label": "µg/m³",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 300,
+    "colors": [
+      "#2ecc71",
+      "#f1c40f",
+      "#e74c3c"
+    ],
+    "seg1": "60",
+    "seg2": "100",
+    "x": 560,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "aq_g_pm10",
+    "type": "ui_gauge",
+    "z": "aq_tab",
+    "name": "PM10",
+    "group": "aq_ui_grp",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "PM10",
+    "label": "µg/m³",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 480,
+    "colors": [
+      "#2ecc71",
+      "#f1c40f",
+      "#e74c3c"
+    ],
+    "seg1": "100",
+    "seg2": "160",
+    "x": 560,
+    "y": 110,
+    "wires": []
+  },
+  {
+    "id": "aq_g_gas",
+    "type": "ui_gauge",
+    "z": "aq_tab",
+    "name": "Gas",
+    "group": "aq_ui_grp",
+    "order": 3,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Gas Index",
+    "label": "index",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 500,
+    "colors": [
+      "#2ecc71",
+      "#f1c40f",
+      "#e74c3c"
+    ],
+    "seg1": "150",
+    "seg2": "250",
+    "x": 560,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "aq_g_temp",
+    "type": "ui_gauge",
+    "z": "aq_tab",
+    "name": "Temp",
+    "group": "aq_ui_grp",
+    "order": 4,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Temperature",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 50,
+    "colors": [
+      "#3498db",
+      "#2ecc71",
+      "#e74c3c"
+    ],
+    "seg1": "15",
+    "seg2": "35",
+    "x": 560,
+    "y": 210,
+    "wires": []
+  },
+  {
+    "id": "aq_g_hum",
+    "type": "ui_gauge",
+    "z": "aq_tab",
+    "name": "Humidity",
+    "group": "aq_ui_grp",
+    "order": 5,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Humidity",
+    "label": "%",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#f1c40f",
+      "#2ecc71",
+      "#3498db"
+    ],
+    "seg1": "30",
+    "seg2": "70",
+    "x": 560,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "aq_txt",
+    "type": "ui_text",
+    "z": "aq_tab",
+    "group": "aq_ui_grp",
+    "order": 6,
+    "width": 6,
+    "height": 1,
+    "name": "AQI",
+    "label": "Air Quality",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "x": 550,
+    "y": 310,
+    "wires": []
+  },
+  {
+    "id": "aq_chart",
+    "type": "ui_chart",
+    "z": "aq_tab",
+    "name": "PM2.5 trend",
+    "group": "aq_ui_grp",
+    "order": 7,
+    "width": 6,
+    "height": 4,
+    "label": "PM2.5 trend",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Waiting for data",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "300",
+    "removeOlder": 1,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "colors": [
+      "#1f77b4",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "x": 570,
+    "y": 10,
+    "wires": [
+      [],
+      []
+    ]
+  },
+  {
+    "id": "aq_dbg",
+    "type": "debug",
+    "z": "aq_tab",
+    "name": "Alert",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "x": 550,
+    "y": 360,
+    "wires": []
+  }
+]

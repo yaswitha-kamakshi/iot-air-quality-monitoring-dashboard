@@ -1,0 +1,17 @@
+Node-RED setup
+1. Install: npm install -g --unsafe-perm node-red   then run:  node-red
+2. Editor: http://localhost:1880   Dashboard: http://localhost:1880/ui
+3. Menu -> Manage palette -> Install -> node-red-dashboard
+4. Menu -> Import -> air_quality_flow.json -> Import -> Deploy
+5. Double-click "Air node": topic must equal TOPIC in sketch.ino
+   (currently airq-vizag-7392/node1/data). Green "connected" = broker OK.
+6. Debug panel: filter "current flow" to see only air quality alerts.
+
+Thresholds (edit in aqi_function.js / function node):
+  Alert if PM2.5 > 100 ug/m3 OR gas index > 250; cooldown 900000 ms (15 min).
+  For testing set 60000 (1 min), then restore.
+
+Troubleshooting
+- ERR_CONNECTION_REFUSED on /ui: Node-RED stopped; run `node-red` again
+  (use `node-red --safe` if another flow crashes it).
+- Gauges empty: topic mismatch, or the Wokwi simulation is not running.
