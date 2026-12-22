@@ -64,19 +64,16 @@ The whole system runs as a **software-only simulation** — no physical hardware
 ## 📸 Screenshots
 
 ### 🔧 Wokwi – Firmware and live output
-![Wokwi firmware and serial output](screenshots/01_wokwi_firmware_and_serial.png)
-
-### 📡 Wokwi – WiFi and MQTT connected, JSON published
-![Serial monitor showing MQTT connected](screenshots/02_wokwi_serial_monitor_mqtt_ok.png)
+![Wokwi firmware and serial output](images/wokwi_firmware_and_serial.png)
 
 ### 🔀 Node-RED – Flow with alerts in the debug panel
-![Node-RED flow and alerts](screenshots/03_nodered_flow_and_alerts.png)
+![Node-RED flow and alerts](images/nodered_flow_and_alerts.png)
 
 ### 🟢 Dashboard – Normal conditions
-![Dashboard normal](screenshots/04_dashboard_normal.png)
+![Dashboard normal](images/dashboard_normal.png)
 
 ### 🔴 Dashboard – Severe pollution (AQI 416)
-![Dashboard severe pollution](screenshots/05_dashboard_severe_pollution.png)
+![Dashboard severe pollution](images/dashboard_severe_pollution.png)
 
 ## 📂 Project Structure
 
@@ -140,12 +137,9 @@ Example: PM2.5 = 290 falls in the 250–500 band, which maps to AQI 400–500, s
 
 | | |
 |---|---|
-| **Name** | `Your Name` |
-| **Role** | `Student / Developer` |
-| **Institution** | `Your College / Organization` |
-| **Email** | `your.email@example.com` |
-| **GitHub** | [`github.com/your-username`](https://github.com/your-username) |
-| **LinkedIn** | [`linkedin.com/in/your-profile`](https://linkedin.com/in/your-profile) |
+| **Email** | `yaswithakamakshi.5pq@gmail.com` |
+| **GitHub** | ['Yaswitha Kamakshi'](https://github.com/yaswitha-kamakshi) |
+| **LinkedIn** | (www.linkedin.com/in/yaswitha-kamakshi-292b5242b) |
 
 ## 🙏 Acknowledgements
 
@@ -153,12 +147,6 @@ Example: PM2.5 = 290 falls in the 250–500 band, which maps to AQI 400–500, s
 - 📨 [HiveMQ](https://www.hivemq.com) for the public MQTT broker
 - 🔴 [Node-RED](https://nodered.org) and node-red-dashboard
 - 🏛️ CPCB (India) for the National AQI breakpoints
-
-## 📜 License
-
-Released for educational use. Add a license of your choice (for example MIT) before publishing.
-
-<div align="center">
 
 ⭐ If you found this useful, consider giving the repo a star! ⭐
 
